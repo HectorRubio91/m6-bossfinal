@@ -12,9 +12,5 @@ export default async function ProductoPage({ params }) {
     notFound();
   }
 
-  return (
-    <main className="mx-auto max-w-2xl p-8">
-      <DetalleProducto producto={producto} />
-    </main>
-  );
+  return <DetalleProducto producto={producto} />;
 }
