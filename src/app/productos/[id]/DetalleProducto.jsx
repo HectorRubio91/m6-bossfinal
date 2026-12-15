@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { categorias } from "@/lib/productoBase";
@@ -54,6 +55,12 @@ export default function DetalleProducto({ producto }) {
 
   return (
     <div className="space-y-6">
+        <Link
+            href="/productos"
+            className="inline-block text-sm text-gray-600 hover:text-blue-600 hover:underline"
+        >
+            ← Volver a los productos
+        </Link>
       <h1 className="text-3xl font-bold">
         Editar producto
       </h1>
