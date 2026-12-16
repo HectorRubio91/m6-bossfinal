@@ -44,12 +44,12 @@ export default function DetalleProducto({ producto }) {
     if (!confirmar) return;
 
     try {
-      await eliminar.mutateAsync(producto.id);
+  await eliminar.mutateAsync(producto.id);
 
-      router.push("/productos");
-    } catch {
-      // El error se muestra debajo de los botones.
-    }
+  router.push("/productos");
+} catch {
+  // El error se muestra debajo de los botones.
+}
   }
 
   return (
