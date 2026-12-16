@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { categorias } from "@/lib/productoBase";
 import {
@@ -13,6 +13,9 @@ export default function ListaProductos({ initialData }) {
   const [quantity, setQuantity] = useState(1);
   const [category, setCategory] = useState("alimento");
 
+  const [favoritos, setFavoritos] = useState([]);
+  const [favoritosCargados, setFavoritosCargados] = useState(false);
+
   const {
     data: productos,
     isLoading,
@@ -20,6 +23,43 @@ export default function ListaProductos({ initialData }) {
   } = useProductos(initialData);
 
   const agregarProducto = useAgregarProducto();
+
+  // Cargar los favoritos guardados en el navegador.
+  useEffect(() => {
+    try {
+      const guardados = localStorage.getItem("productosFavoritos");
+
+      if (guardados) {
+        const datos = JSON.parse(guardados);
+
+        if (Array.isArray(datos)) {
+          setFavoritos(datos);
+        }
+      }
+    } catch {
+      setFavoritos([]);
+    }
+
+    setFavoritosCargados(true);
+  }, []);
+
+  // Guardar los favoritos cada vez que cambien.
+  useEffect(() => {
+    if (favoritosCargados) {
+      localStorage.setItem(
+        "productosFavoritos",
+        JSON.stringify(favoritos)
+      );
+    }
+  }, [favoritos, favoritosCargados]);
+
+  function alternarFavorito(id) {
+    setFavoritos((actuales) =>
+      actuales.includes(id)
+        ? actuales.filter((favorito) => favorito !== id)
+        : [...actuales, id]
+    );
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -42,6 +82,10 @@ export default function ListaProductos({ initialData }) {
   if (isLoading) return <p>Cargando productos...</p>;
 
   if (error) return <p>Error: {error.message}</p>;
+
+  const productosFavoritos = productos.filter((producto) =>
+    favoritos.includes(producto.id)
+  );
 
   return (
     <div className="space-y-8">
@@ -122,6 +166,52 @@ export default function ListaProductos({ initialData }) {
 
       <section>
         <h2 className="mb-4 text-xl font-semibold">
+          Favoritos ({productosFavoritos.length})
+        </h2>
+
+        {productosFavoritos.length === 0 ? (
+          <p>No tienes productos favoritos.</p>
+        ) : (
+          <ul className="space-y-3">
+            {productosFavoritos.map((producto) => (
+              <li
+                key={producto.id}
+                className="flex items-center justify-between rounded border p-4"
+              >
+                <div>
+                  <p className="font-semibold">{producto.name}</p>
+                  <p>Cantidad: {producto.quantity}</p>
+                  <p>Categoría: {producto.category}</p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => alternarFavorito(producto.id)}
+                    aria-label={`Quitar ${producto.name} de favoritos`}
+                    title="Quitar de favoritos"
+                    className="p-2 text-yellow-500 hover:text-yellow-600"
+                  >
+                    ★
+                  </button>
+
+                  <Link
+                    href={`/productos/${producto.id}`}
+                    aria-label={`Editar ${producto.name}`}
+                    title="Editar producto"
+                    className="rounded border p-2 text-gray-600 hover:bg-gray-100 hover:text-blue-600"
+                  >
+                    🖉
+                  </Link>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section>
+        <h2 className="mb-4 text-xl font-semibold">
           Productos ({productos.length})
         </h2>
 
@@ -129,30 +219,55 @@ export default function ListaProductos({ initialData }) {
           <p>No hay productos todavía.</p>
         ) : (
           <ul className="space-y-3">
-            {productos.map((producto) => (
-              <li
-                    key={producto.id}
-                    className="flex items-center justify-between rounded border p-4"
-                    >
-                    <div>
-                        <p className="font-semibold">
-                        {producto.name}
-                        </p>
+            {productos.map((producto) => {
+              const esFavorito = favoritos.includes(producto.id);
 
-                        <p>Cantidad: {producto.quantity}</p>
-                        <p>Categoría: {producto.category}</p>
-                    </div>
+              return (
+                <li
+                  key={producto.id}
+                  className="flex items-center justify-between rounded border p-4"
+                >
+                  <div>
+                    <p className="font-semibold">{producto.name}</p>
+                    <p>Cantidad: {producto.quantity}</p>
+                    <p>Categoría: {producto.category}</p>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => alternarFavorito(producto.id)}
+                      aria-label={
+                        esFavorito
+                          ? `Quitar ${producto.name} de favoritos`
+                          : `Añadir ${producto.name} a favoritos`
+                      }
+                      title={
+                        esFavorito
+                          ? "Quitar de favoritos"
+                          : "Añadir a favoritos"
+                      }
+                      className={`p-2 text-xl ${
+                        esFavorito
+                          ? "text-yellow-500"
+                          : "text-gray-400 hover:text-yellow-500"
+                      }`}
+                    >
+                      {esFavorito ? "★" : "☆"}
+                    </button>
 
                     <Link
-                        href={`/productos/${producto.id}`}
-                        aria-label={`Editar ${producto.name}`}
-                        title="Editar producto"
-                        className="rounded border p-2 text-gray-600 hover:bg-gray-100 hover:text-blue-600"
+                      href={`/productos/${producto.id}`}
+                      aria-label={`Editar ${producto.name}`}
+                      title="Editar producto"
+                      className="rounded border p-2 text-gray-600 hover:bg-gray-100 hover:text-blue-600"
                     >
-                        🖉
+                      🖉
                     </Link>
+                  </div>
                 </li>
-            ))}
+              );
+            })}
           </ul>
         )}
       </section>

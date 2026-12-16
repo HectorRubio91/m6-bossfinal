@@ -4,7 +4,7 @@
 
 ## Como probarlo
 
-Al entrar en la web aparece la lista de la compra, donde se pueden añadir productos indicando su nombre, cantidad y categoría. Cada producto tiene un botón para acceder a su edición, desde donde se pueden modificar sus datos o eliminarlo. También se puede volver al listado sin necesidad de guardar cambios. Las categorías disponibles son alimento, limpieza, higiene, animales y otros.
+Al entrar en la web aparece la lista de la compra, donde se pueden añadir productos indicando su nombre, cantidad y categoría. Cada producto tiene un botón para acceder a su edición, desde donde se pueden modificar sus datos o eliminarlo. También se puede volver al listado sin necesidad de guardar cambios. Las categorías disponibles son alimento, limpieza, higiene, animales y otros. Hay una seccion de favoritos en las que puedes añadir los productos que mas te gustan de tu lista al darle a la estrellita.
 
 Para ejecutar las pruebas automatizadas hay que usar npm run test:run.
 
