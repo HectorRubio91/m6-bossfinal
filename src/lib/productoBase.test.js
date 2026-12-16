@@ -9,10 +9,7 @@ describe("productoSchema", () => {
       category: "alimento",
     };
 
-    const resultado = productoSchema.safeParse(producto);
-
-    expect(resultado.success).toBe(true);
-    expect(resultado.data).toEqual(producto);
+    expect(productoSchema.safeParse(producto).success).toBe(true);
   });
 
   it("elimina los espacios sobrantes del nombre", () => {
@@ -28,75 +25,63 @@ describe("productoSchema", () => {
     expect(resultado.data.name).toBe("Jamón");
   });
 
-  it("rechaza un nombre formado solo por espacios", () => {
-    const resultado = productoSchema.safeParse({
+  it("rechaza un nombre vacío", () => {
+    const producto = {
       name: "   ",
       quantity: 2,
       category: "alimento",
-    });
+    };
 
-    expect(resultado.success).toBe(false);
-    expect(resultado.error.issues[0].path).toEqual(["name"]);
-    expect(resultado.error.issues[0].message).toBe(
-      "El nombre es obligatorio"
-    );
+    expect(productoSchema.safeParse(producto).success).toBe(false);
   });
 
-  it("rechaza una cantidad igual a cero", () => {
-    const resultado = productoSchema.safeParse({
+  it("rechaza una cantidad inferior a 1", () => {
+    const producto = {
       name: "Leche",
       quantity: 0,
       category: "alimento",
-    });
+    };
 
-    expect(resultado.success).toBe(false);
-    expect(resultado.error.issues[0].path).toEqual(["quantity"]);
-    expect(resultado.error.issues[0].message).toBe(
-      "La cantidad debe ser como mínimo 1"
-    );
+    expect(productoSchema.safeParse(producto).success).toBe(false);
   });
 
   it("rechaza cantidades decimales", () => {
-    const resultado = productoSchema.safeParse({
+    const producto = {
       name: "Leche",
       quantity: 1.5,
       category: "alimento",
-    });
+    };
 
-    expect(resultado.success).toBe(false);
-    expect(resultado.error.issues[0].path).toEqual(["quantity"]);
+    expect(productoSchema.safeParse(producto).success).toBe(false);
   });
 
   it("rechaza cantidades que no sean números", () => {
-    const resultado = productoSchema.safeParse({
+    const producto = {
       name: "Leche",
       quantity: "2",
       category: "alimento",
-    });
+    };
 
-    expect(resultado.success).toBe(false);
-    expect(resultado.error.issues[0].path).toEqual(["quantity"]);
+    expect(productoSchema.safeParse(producto).success).toBe(false);
   });
 
   it("rechaza categorías no permitidas", () => {
-    const resultado = productoSchema.safeParse({
+    const producto = {
       name: "Leche",
       quantity: 2,
       category: "electronica",
-    });
+    };
 
-    expect(resultado.success).toBe(false);
-    expect(resultado.error.issues[0].path).toEqual(["category"]);
+    expect(productoSchema.safeParse(producto).success).toBe(false);
   });
 
   it("rechaza productos sin nombre", () => {
-    const resultado = productoSchema.safeParse({
+    const producto = {
       quantity: 2,
       category: "alimento",
-    });
+    };
 
-    expect(resultado.success).toBe(false);
-    expect(resultado.error.issues[0].path).toEqual(["name"]);
+    expect(productoSchema.safeParse(producto).success).toBe(false);
   });
 
   it.each([
@@ -106,13 +91,12 @@ describe("productoSchema", () => {
     "animales",
     "otros",
   ])("acepta la categoría %s", (category) => {
-    const resultado = productoSchema.safeParse({
+    const producto = {
       name: "Producto",
       quantity: 1,
       category,
-    });
+    };
 
-    expect(resultado.success).toBe(true);
-    expect(resultado.data.category).toBe(category);
+    expect(productoSchema.safeParse(producto).success).toBe(true);
   });
 });

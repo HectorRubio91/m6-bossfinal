@@ -12,31 +12,8 @@ const rutaProductos = path.join(
 );
 
 async function leerProductos() {
-  let contenido;
-
-  try {
-    contenido = await readFile(rutaProductos, "utf-8");
-  } catch (error) {
-    if (error.code === "ENOENT") {
-      return [];
-    }
-
-    throw error;
-  }
-
-  let productos;
-
-  try {
-    productos = JSON.parse(contenido);
-  } catch {
-    throw new Error("El archivo de productos contiene JSON inválido");
-  }
-
-  if (!Array.isArray(productos)) {
-    throw new Error("El archivo de productos no contiene una lista válida");
-  }
-
-  return productos;
+  const contenido = await readFile(rutaProductos, "utf-8");
+  return JSON.parse(contenido);
 }
 
 async function guardarProductos(productos) {

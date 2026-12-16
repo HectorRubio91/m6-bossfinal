@@ -18,9 +18,7 @@ export async function GET(request, { params }) {
     }
 
     return NextResponse.json(producto);
-  } catch (error) {
-    console.error("Error al obtener producto:", error);
-
+  } catch {
     return NextResponse.json(
       { error: "No se pudo obtener el producto" },
       { status: 500 }
@@ -31,17 +29,7 @@ export async function GET(request, { params }) {
 export async function PATCH(request, { params }) {
   try {
     const { id } = await params;
-
-    let datos;
-
-    try {
-      datos = await request.json();
-    } catch {
-      return NextResponse.json(
-        { error: "El cuerpo de la petición no contiene JSON válido" },
-        { status: 400 }
-      );
-    }
+    const datos = await request.json();
 
     const producto = await actualizarProducto(id, datos);
 
@@ -55,8 +43,6 @@ export async function PATCH(request, { params }) {
     return NextResponse.json(producto);
   } catch (error) {
     const esValidacion = error.name === "ZodError";
-
-    console.error("Error al actualizar producto:", error);
 
     return NextResponse.json(
       {
@@ -84,9 +70,7 @@ export async function DELETE(request, { params }) {
     return NextResponse.json({
       mensaje: "Producto eliminado",
     });
-  } catch (error) {
-    console.error("Error al eliminar producto:", error);
-
+  } catch {
     return NextResponse.json(
       { error: "No se pudo eliminar el producto" },
       { status: 500 }

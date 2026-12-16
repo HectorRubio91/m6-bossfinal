@@ -9,9 +9,7 @@ export async function GET() {
     const productos = await obtenerProductos();
 
     return NextResponse.json(productos);
-  } catch (error) {
-    console.error("Error al obtener productos:", error);
-
+  } catch {
     return NextResponse.json(
       { error: "No se pudieron obtener los productos" },
       { status: 500 }
@@ -20,25 +18,13 @@ export async function GET() {
 }
 
 export async function POST(request) {
-  let datos;
-
   try {
-    datos = await request.json();
-  } catch {
-    return NextResponse.json(
-      { error: "El cuerpo de la petición no contiene JSON válido" },
-      { status: 400 }
-    );
-  }
-
-  try {
+    const datos = await request.json();
     const producto = await agregarProducto(datos);
 
     return NextResponse.json(producto, { status: 201 });
   } catch (error) {
     const esValidacion = error.name === "ZodError";
-
-    console.error("Error al crear producto:", error);
 
     return NextResponse.json(
       {
